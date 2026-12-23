@@ -1,12 +1,33 @@
 # Sketch Isles · 一笔群岛
 
-Draw a coastline or type a word, then fly over the island you made. Sketch Isles turns brush strokes into 3D terrain and a flight path. You can save a playable postcard as a single HTML file that works offline.
+Draw a coastline. Watch a town grow along the shore. Then climb into a red floatplane and fly the line you drew.
 
-**[Download the standalone HTML](https://github.com/Vesper-GT/sketch-isles/raw/refs/heads/main/一笔群岛.html)** · [MIT license](LICENSE)
+画下一条海岸线，等海边长出小镇。按下空格，驾驶水上飞机沿着自己的笔迹飞一圈。
 
-Open the downloaded file in a desktop browser with WebGL 2. Press **Space** to take off, **WASD** to steer, **R** to resume autopilot, **N** to toggle night and **Q** to return to the map. The interface is in Chinese.
+**[Fly now · 在线试飞](https://vesper-gt.github.io/sketch-isles/)**　·　[Offline HTML · 离线下载](https://github.com/Vesper-GT/sketch-isles/raw/refs/heads/main/一笔群岛.html)　·　[Release notes](CHANGELOG.md)　·　[MIT](LICENSE)
 
-To build from source, run `node build.js` with Node.js 20 or newer. Run `node --test test/offline.test.js` for the offline checks. Both commands work without installing dependencies.
+[![A floatplane banks through a golden ring above the harbor](media/flight.jpg)](https://vesper-gt.github.io/sketch-isles/)
+
+## First flight
+
+Press **Space** to launch from the sample map. Let autopilot follow the coast, then press **N** for the northern lights. Take over with **WASD**, return to autopilot with **R**, or press **Q** to edit the map. Try **T** to make an island from your initials. Click the envelope on the map to save a playable postcard.
+
+| Draw the coast · 海图 | Fly at night · 极光 |
+| --- | --- |
+| ![Heart-shaped map](media/coast.jpg) | ![Night flight over the lighthouse](media/aurora.jpg) |
+
+The interface is in Chinese. Open the offline HTML in a WebGL 2 browser. No install or network connection is needed after download.
+
+## Build and test
+
+Use Node.js 20 or later. No package installation is needed for these two commands.
+
+```sh
+node build.js
+node --test test/offline.test.js
+```
+
+Start in [land.js](src/land.js) for terrain generation and [flying.js](src/flying.js) for the altitude profile. To report a problem, [open an issue](https://github.com/Vesper-GT/sketch-isles/issues/new) with your browser, device, steps and expected result. Please remove private messages before sharing a postcard.
 
 ## 快速开始
 

@@ -72,3 +72,26 @@ test('letter runs survive a postcard round trip and all three preset islands are
   }
   assert.equal(hashes.size, 3);
 });
+
+test('autopilot returns to the start and clears the terrain on all presets', () => {
+  const ctx = vm.createContext({ console });
+  ctx.window = ctx;
+  vm.runInContext(read('vendor/three.min.js'), ctx);
+  vm.runInContext(read('src/land.js'), ctx);
+  // Route planning only needs a scene graph. Skip the canvas-painted plane.
+  ctx.S.scene = new ctx.THREE.Scene();
+  ctx.makePlane = () => ({ root: new ctx.THREE.Group() });
+  vm.runInContext(read('src/flying.js'), ctx);
+  for (const preset of [0, 1, 2]) {
+    const strokes = ctx.S.sample(preset);
+    ctx.S.replay(strokes);
+    ctx.S.raise();
+    const route = ctx.S.route(strokes);
+    assert.ok(route.length > 0 && route.points.length > 0);
+    assert.ok(route.at(0).distanceTo(route.at(route.length)) < 1e-6);
+    assert.ok(route.at(-1).distanceTo(route.at(route.length - 1)) < 1e-6);
+    for (const p of route.points) {
+      assert.ok(p.y > ctx.S.height(p.x, p.z), 'Route must clear every ridge');
+    }
+  }
+});
