@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no, viewport-fit=cover">
+<title>一笔群岛 · Sketch Isles</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-fly" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M28 2c2.2-.2 2.6 1.1 2.3 2.5-.3 2.3-4.7 6.1-8.6 9.6L24 26l-3 3-5.8-10.4-6.4 5.3.7 4.5-1.8 1.8-2.8-5.3-5.1-3 2-1.7 4.5 1 5.8-6.4L2 8.3l3-2.9 12.2 3.1C21.7 4.8 25.4 2.2 28 2Z"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path d="M11 12 18.5 3.8C21 1 23 3.1 20.7 6l-7.2 9.4M10 13.1c-5.3-.6-2.5 5.6-8 6.2 6 3.4 12.3 1.2 10-4.1Z"/></symbol>
+<symbol id="i-rubber" viewBox="0 0 24 24"><path d="m3 13 10-10q1.1-1.1 2.3 0l6 5.9q1 1 0 2.1L11 21H8l-5-5q-1.4-1.5 0-3M7 10l7.6 7.4M10 21h12"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M10 5 3 11l7 6M3 11h10c5 0 8 2.4 8 8"/></symbol>
+<symbol id="i-empty" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q6 7 0 14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-letter" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="m3 7 9 7 9-7"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 8q0-2 2-2h4l1-2h6l1 2h4q2 0 2 2v11q0 1-2 1H4q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-roll" viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 1 5.7-2.3L14 21m1-6-1 6 6-1M7 12h10m-5-3v6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+</defs></svg>
+<main>
+<canvas id="sky"></canvas>
+<canvas id="hud"></canvas>
+<div class="edges"></div>
+<div class="edit">
+<header><div class="brand"><svg viewBox="0 0 72 65"><path d="M3 52Q16 67 47 30" fill="none" stroke="#fff3d8" stroke-dasharray="4 4" stroke-width="2.5"/><g transform="translate(13,2) rotate(12,26,25)"><use href="#i-fly" width="52" height="52"/></g></svg><div>一笔群岛<small>SKETCH &nbsp; ISLES</small></div></div></header>
+<div class="tools paper">
+<button id="pen" class="chosen" title="画岛 B" aria-label="画岛" data-i="brush"></button>
+<button id="type" title="文字造岛 T" aria-label="文字造岛">字</button>
+<button id="erase" title="橡皮 E" aria-label="橡皮" data-i="rubber"></button>
+<div class="hair"></div>
+<div class="sizes" aria-label="笔刷大小"><button data-r="10" title="细笔" aria-label="细笔"><i></i></button><button data-r="20" title="中笔" class="chosen" aria-label="中笔"><i></i></button><button data-r="34" title="粗笔" aria-label="粗笔"><i></i></button></div>
+<div class="hair"></div>
+<button id="undo" title="撤销 Ctrl + Z" aria-label="撤销" data-i="undo"></button>
+<button id="clear" title="清空画布" aria-label="清空画布" data-i="empty"></button>
+</div>
+<div class="choose">
+<button id="new"><b>+</b> 新画布</button>
+<button data-example="0" title="心形湾" aria-label="心形湾"><svg viewBox="0 0 32 32"><path fill="#f95f49" d="M16 28C13 25 2 18 2 10 2 2 12 0 16 7 20 0 30 2 30 10 30 18 19 25 16 28Z"/></svg></button>
+<button data-example="1" title="鲸鱼岛" aria-label="鲸鱼岛"><svg viewBox="0 0 32 32"><path fill="#319ad1" d="M1 17q1-12 15-7 13 6 10-1-7-2-5-7 5 1 6 4 0-4 5-4-.2 5-3 6 1 21-18 19Q1 25 1 17"/><circle fill="#123c5d" cx="8" cy="15" r="1.6"/><path stroke="#fff" fill="none" stroke-width="1.7" d="M2 19q5 4 10 0"/></svg></button>
+<button data-example="2" title="猫咪岛" aria-label="猫咪岛"><svg viewBox="0 0 32 32"><path fill="#ffab38" d="M3 16 4 3l8 5h8l8-5 1 14Q30 28 16 28T3 16"/><g stroke="#673821" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M10 15v2m12-2v2M12.5 21q2 2 3.5-.5 2 2.5 3.5.5M1 18h4m22 0h4"/></g></svg></button>
+</div>
+<div id="tip">在海面拖动画岛，松手长出小镇</div>
+<button id="launch" class="cta" data-i="fly"><span>起飞</span><kbd>空格</kbd></button>
+</div>
+<div class="utilities">
+<button id="mail" class="edit" title="导出可玩的明信片" aria-label="导出可玩的明信片" data-i="letter"></button>
+<button id="dusk" title="昼夜切换 N" aria-label="昼夜切换" data-i="moon"></button>
+<button id="snap" title="拍照 P" aria-label="拍照" data-i="camera"></button>
+<button id="sound" title="声音 M" aria-label="声音" data-i="sound"></button>
+<button id="full" title="全屏 F" aria-label="全屏" data-i="expand"></button>
+<button id="back" class="flight" data-i="back">画地图</button>
+</div>
+<div class="flight">
+<div class="flightKeys"><span><b>W A S D</b> 接管驾驶</span><span><b>Shift</b> 加速</span><span><b>空格</b> 翻滚</span><span><b>C</b> 视角</span><span><b>R</b> 巡航</span></div>
+<div class="controls">
+<button id="roll" title="翻滚 空格" aria-label="翻滚" data-i="roll"></button>
+<button id="view" title="切换视角 C" aria-label="切换视角" data-i="eye"></button>
+<button id="auto" title="自由驾驶 / 巡航 R" data-i="auto"><span>自动巡航</span></button>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<div id="pointer"></div>
+<div id="flash"></div>
+</main>
+<dialog id="typeCard">
+ <form id="typeForm" method="dialog">
+ <button class="close" type="button" id="cancelType" aria-label="关闭" data-i="cross"></button>
+ <div class="airmail"></div>
+ <h2>文字造岛</h2>
+ <input id="name" type="text" placeholder="试试你的名字" maxlength="6" autocomplete="off" required>
+ <p>一到三个字，或六个英文字母。<br>新地图会替换当前画布，可以撤销。</p>
+ <button type="submit" class="cta" id="makeName" data-i="brush">生成群岛</button>
+ </form>
+</dialog>
+<dialog id="card">
+ <form method="dialog">
+ <button class="close" aria-label="关闭" data-i="cross"></button>
+ <div class="airmail"></div>
+ <h2>一张能飞的明信片</h2>
+ <input id="words" type="text" placeholder="写一句想说的话…" maxlength="38" autocomplete="off">
+ <p>把小岛和飞机一起保存成网页，离线打开就能玩。<br>只保存在你的设备上。</p>
+ <button id="save" class="cta" data-i="letter">保存明信片</button>
+ </form>
+</dialog>
+<div id="error" hidden>这片海需要 WebGL 2。请用开启了硬件加速的 Edge 或 Chrome 打开。</div>
+<script id="payload" type="application/json">null</script>
+<!--CODE-->
+</body></html>

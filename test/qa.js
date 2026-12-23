@@ -1,0 +1,122 @@
+'use strict';
+// Interactive regression checks. Run with "node test/qa.js" after a build.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'), out=path.join(root,'output/playwright/qa');
+const uri=f=>pathToFileURL(f).href;
+const errors=[],warnings=new Set(),requests=[];
+async function test(){
+  fs.mkdirSync(out,{recursive:true});
+  const b=await chromium.launch({headless:true,channel:'msedge',timeout:18000,args:['--mute-audio']});
+  try{
+    const p=await b.newPage({viewport:{width:1152,height:660},offline:true,acceptDownloads:true});
+    p.setDefaultTimeout(14500);
+    const load=async file=>{
+      await p.goto(uri(file),{waitUntil:'load'});
+      await p.waitForFunction(()=>window.ready===true);
+      assert(await p.locator('#error').isHidden());
+    };
+    const click=sel=>p.locator(sel).click(),key=k=>p.keyboard.press(k);
+    const shot=name=>p.screenshot({path:path.join(out,name+'.jpg'),quality:85});
+    const drag=async pts=>{
+      await p.mouse.move(...pts[0]);await p.mouse.down();
+      for(let i=1;i<pts.length;i++)await p.mouse.move(...pts[i],{steps:2});
+      await p.mouse.up();
+    };
+    const terrain=()=>p.evaluate(()=>({ink:JSON.parse(JSON.stringify(S.strokes())),hash:S.hash,ratio:S.ratio}));
+    const flight=()=>p.evaluate(()=>{
+      const f=S.F;
+      return {active:f.active,t:f.t,auto:f.auto,pos:f.pos.toArray(),offPath:f.pos.distanceTo(f.path.at(f.s)),rejoin:f.rejoin,
+        hits:f.hits,total:f.total,roll:f.rollTime,cockpit:f.cockpit,bank:f.bank,boost:f.boost,path:f.path.length};
+    });
+    const download=async (selector,name)=>{
+      const [d]=await Promise.all([p.waitForEvent('download'),click(selector)]);
+      const output=path.join(out,name);
+      await d.saveAs(output);
+      assert.equal(await d.failure(),null);
+      console.log('saved',name,fs.statSync(output).size);
+      return output;
+    };
+    p.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)});
+    p.on('console',m=>{
+      const text=m.text().slice(0,420);
+      if(m.type()==='error') errors.push(text);
+      else if(m.type()==='warning') warnings.add(text);
+    });
+    p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
+    await load(path.join(root,'一笔群岛.html'));
+    const first=await terrain();
+    console.log('start',first.hash,first.ratio);
+    await click('#new');
+    assert.equal((await terrain()).ratio,0);
+    for(const id of ['#launch','#mail','#clear'])assert(await p.locator(id).isDisabled());
+    await key('Space');assert.equal(await p.evaluate(()=>S.F.active),false);
+    await click('[data-r="34"]');
+    await drag([[300,330],[350,204],[485,146],[618,218],[742,163],[799,246],[806,354],[653,485],[566,480],[481,430],[390,400],[300,330]]);
+    const fat=await terrain();assert.equal(fat.ink[0].r,34);assert(fat.ratio>.08);
+    await click('#erase');await click('[data-r="10"]');await drag([[360,275],[387,326],[427,451]]);
+    const gap=await terrain();assert(gap.ratio<fat.ratio);assert(gap.ink.at(-1).er);
+    await click('#undo');assert.deepEqual(await terrain(),fat);
+    await key('Control+y');assert.deepEqual(await terrain(),gap);
+    await key('Control+z');assert.deepEqual(await terrain(),fat);
+    await key('Control+Shift+z');assert.deepEqual(await terrain(),gap);
+    await click('#pen');await p.mouse.click(550,303);
+    const hand=await terrain();assert(hand.ratio>gap.ratio);assert.equal(hand.ink[2].pts.length,1);
+    await click('#clear');assert.equal((await terrain()).ratio,0);
+    await click('#undo');assert.deepEqual(await terrain(),hand);
+    console.log('manual ink',hand.hash,'ratios',fat.ratio,gap.ratio,hand.ratio);
+    await shot('drawn');
+    await click('#launch');
+    await p.waitForFunction(()=>S.F.t>2.4);
+    const start=await flight(); console.log('flying',start);
+    assert(start.active&&start.auto&&start.total>0);
+    await click('#roll');assert((await flight()).roll>1.8);
+    await key('c');assert((await flight()).cockpit);
+    await click('#view');assert(!(await flight()).cockpit);
+    await p.keyboard.down('a');await p.keyboard.down('Shift');await p.keyboard.down('w');
+    await p.waitForFunction(()=>!S.F.auto&&S.F.boost>.52);
+    const manual=await flight();console.log('manual',manual);
+    assert.equal(await p.locator('#auto span').innerText(),'自由驾驶');
+    await p.keyboard.up('w');await p.keyboard.up('Shift');await p.keyboard.up('a');
+    await key('r');assert((await flight()).auto);
+    await p.waitForFunction(()=>S.F.t-S.F.rejoin>2.3);
+    const resume=await flight();console.log('rejoin',resume);assert(resume.offPath<.001);
+    await shot('flight');
+    await click('#auto');assert(!(await flight()).auto);
+    await click('#auto');assert((await flight()).auto);
+    await click('#back');assert.equal((await flight()).active,false);
+    assert.deepEqual(await terrain(),hand);
+    await key('Space');await p.waitForFunction(()=>S.F.t>1.65);
+    const second=await flight();console.log('second takeoff',second);assert(second.offPath<.001);
+    await key('Escape');assert.equal((await flight()).active,false);
+    await click('#dusk');await p.waitForFunction(()=>S.night>.93);
+    await click('#mail');assert(await p.locator('#card').isVisible());
+    const greeting="🛩 夏天 </script> & $& $1 '岛' «🌴»";
+    await p.locator('#words').fill(greeting);
+    const saved=await download('#save','postcard.html');
+    await load(saved);assert.deepEqual(await terrain(),hand);
+    assert(await p.evaluate(()=>S.nightGoal&&S.night>.9));
+    assert.equal(await p.locator('#tip').textContent(),greeting);
+    assert.equal(await p.locator('#payload').count(),1);
+    assert.equal(await p.locator('#launch svg').count(),1);
+    await shot('postcard');
+    await click('#launch');await p.waitForFunction(()=>S.F.t>2.2);
+    const postcard=await flight();console.log('postcard',postcard);
+    assert.equal(postcard.path,start.path);assert.equal(postcard.total,start.total);
+    await drag([[504,260],[385,211],[301,185]]);
+    assert.equal((await flight()).auto,false);
+    await click('#back');await key('n');await p.waitForFunction(()=>S.night<.06);
+    await click('#mail');await p.locator('#words').fill('一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八');
+    await load(await download('#save','postcard-2.html'));
+    assert(await p.evaluate(()=>!S.nightGoal&&S.night<.1));
+    assert.deepEqual(await terrain(),hand);
+    assert.equal(await p.locator('#launch svg').count(),1);
+    await shot('postcard-long');
+    await download('#snap','photo.png');
+    await p.setViewportSize({width:390,height:844});await shot('portrait');
+    await p.setViewportSize({width:844,height:390});await shot('landscape');
+    console.log({errors,warnings:Array.from(warnings),requests});
+    assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+  }finally{await b.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1});

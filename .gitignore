@@ -1,0 +1,12 @@
+node_modules/
+output/
+share/
+*.html
+!src/index.html
+!/一笔群岛.html
+*.mp4
+*.zip
+*.log
+.env*
+.DS_Store
+Thumbs.db
